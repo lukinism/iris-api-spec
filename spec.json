@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Iris Sweets API",
-    "version": "0.0.5",
-    "description": "OpenAPI-схема IRIS API"
+    "version": "0.5",
+    "description": "Iris Connect API. Укажите токен в пути каждого запроса в формате {bot_id}_{iris_token}."
   },
   "servers": [
     {
       "url": "https://iris-tg.ru/api/v0.5",
-      "description": "Основное API (передавайте {token} в пути)"
+      "description": "Основное API"
     }
   ],
   "tags": [
@@ -26,7 +26,7 @@
     },
     {
       "name": "Trade",
-      "description": "Торговля и публичные рыночные данные"
+      "description": "Торговля и рыночные данные"
     },
     {
       "name": "Tgstars",
@@ -51,22 +51,26 @@
             "properties": {
               "code": {
                 "type": "integer",
-                "example": 400
+                "example": 400,
+                "description": "Числовой код ошибки. Например, 403 означает отсутствие разрешения пользователя."
               },
               "description": {
                 "type": "string",
-                "example": "invalid user_id"
+                "example": "User is 0 or not a number",
+                "description": "Сообщение Ириса с причиной ошибки. Для кода 400 оно уточняет, что нужно исправить в запросе."
               }
             },
             "required": [
               "code",
               "description"
-            ]
+            ],
+            "description": "Сведения об ошибке, которая помешала выполнить запрос."
           }
         },
         "required": [
           "error"
-        ]
+        ],
+        "description": "Ответ Ириса при ошибке запроса."
       },
       "OkResponse": {
         "type": "object",
@@ -77,31 +81,38 @@
               true,
               false
             ],
-            "example": true
+            "example": true,
+            "description": "Признак выполнения команды. При true Ирис подтвердил изменение настроек, при false подтверждения нет."
           }
-        }
+        },
+        "required": [
+          "result"
+        ],
+        "description": "Результат изменения настроек мешка бота."
       },
       "Balance": {
         "type": "object",
         "properties": {
           "gold": {
             "type": "integer",
-            "example": 123
+            "example": 123,
+            "description": "Количество единиц голды в мешке бота."
           },
           "sweets": {
             "type": "number",
             "format": "float",
-            "example": 678.9
+            "example": 678.9,
+            "description": "Остаток ирисок у бота. Значение может быть дробным."
           },
           "donate_score": {
-            "type": "number",
-            "format": "integer",
-            "example": 94
+            "type": "integer",
+            "example": 94,
+            "description": "Количество доступных боту донат-очков."
           },
           "tgstars": {
-            "type": "number",
-            "format": "integer",
-            "example": 100
+            "type": "integer",
+            "example": 100,
+            "description": "Остаток телеграм-звёзд в мешке бота."
           }
         },
         "required": [
@@ -110,37 +121,43 @@
           "donate_score",
           "tgstars"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Текущие остатки на счёте бота в Ирисе."
       },
       "GiveResult": {
         "type": "object",
         "properties": {
           "result": {
             "type": "integer",
-            "example": 987654321
+            "example": 987654321,
+            "description": "Для переводов ирисок, голды и донат-очков это ID транзакции. Для операций со звёздами связь с ID записи в истории не подтверждена."
           }
         },
         "required": [
           "result"
-        ]
+        ],
+        "description": "Результат перевода актива или покупки телеграм-звёзд."
       },
       "TgStarsPriceResult": {
         "type": "object",
         "properties": {
           "tgstars": {
             "type": "integer",
-            "example": 100
+            "example": 100,
+            "description": "Количество телеграм-звёзд, для которого рассчитана стоимость."
           },
           "sweets": {
             "type": "integer",
-            "example": 250
+            "example": 250,
+            "description": "Общая стоимость указанного количества звёзд в ирисках."
           }
         },
         "required": [
           "tgstars",
           "sweets"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Расчёт стоимости покупки звёзд."
       },
       "TgStarsPriceResponse": {
         "type": "object",
@@ -151,32 +168,38 @@
         },
         "required": [
           "result"
-        ]
+        ],
+        "description": "Ответ на запрос pocket/tgstars/price."
       },
       "TgStarsHistoryItem": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "example": 101
+            "example": 101,
+            "description": "ID записи в истории телеграм-звёзд. Используйте его как offset для этого метода."
           },
           "date": {
             "type": "integer",
             "format": "int64",
-            "example": 1759543048000
+            "description": "Время операции в секундах с начала эпохи Unix.",
+            "example": 1759543048
           },
           "amount": {
             "type": "integer",
-            "example": -5
+            "example": -5,
+            "description": "Изменение баланса в телеграм-звёздах. Положительное число означает зачисление, отрицательное — списание."
           },
           "balance": {
             "type": "integer",
-            "example": 120
+            "example": 120,
+            "description": "Остаток телеграм-звёзд после этой операции."
           },
           "peer_id": {
             "type": "integer",
             "format": "int64",
-            "example": 661079614
+            "example": 661079614,
+            "description": "Telegram ID второй стороны перевода. Для входящего перевода это отправитель, для исходящего — получатель."
           },
           "type": {
             "type": "string",
@@ -185,11 +208,13 @@
               "receive",
               "purchase"
             ],
-            "example": "send"
+            "example": "send",
+            "description": "Вид операции. send — отправка звёзд, receive — получение от другой стороны, purchase — покупка за ириски."
           },
           "comment": {
             "type": "string",
-            "example": "перевод пользователю"
+            "example": "перевод пользователю",
+            "description": "Текст комментария к переводу, если он передан."
           }
         },
         "required": [
@@ -200,13 +225,15 @@
           "peer_id",
           "type"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Одна запись об изменении баланса телеграм-звёзд."
       },
       "TgStarsHistory": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/TgStarsHistoryItem"
-        }
+        },
+        "description": "Список операций с балансом телеграм-звёзд."
       },
       "History": {
         "type": "object",
@@ -214,50 +241,65 @@
           "date": {
             "type": "integer",
             "format": "int64",
-            "example": 1759543048000
+            "description": "Время операции в секундах с начала эпохи Unix.",
+            "example": 1759543048
           },
           "amount": {
             "type": "number",
             "format": "float",
-            "example": -1.05
+            "example": -1.05,
+            "description": "Изменение баланса в ирисках. Положительное число означает зачисление, отрицательное — списание."
           },
           "balance": {
             "type": "number",
             "format": "float",
-            "example": 0.74
+            "example": 0.74,
+            "description": "Остаток ирисок после этой операции."
           },
           "to_user_id": {
             "type": "integer",
-            "example": 271826548
+            "example": 123456789,
+            "format": "int64",
+            "description": "ID пользователя, которому адресован перевод. При входящем переводе получателем выступает бот."
           },
           "details": {
             "type": "object",
             "properties": {
               "total": {
-                "type": "integer",
-                "example": 1
+                "type": "number",
+                "format": "float",
+                "example": 1.05,
+                "description": "Общая сумма операции в ирисках с учётом комиссии."
               },
               "amount": {
-                "type": "integer",
-                "example": 1
+                "type": "number",
+                "format": "float",
+                "example": 1,
+                "description": "Количество ирисок, которое получает адресат."
               },
               "fee": {
                 "type": "number",
-                "example": 0.05
+                "example": 0.05,
+                "format": "float",
+                "description": "Размер комиссии за перевод. Значение может быть дробным."
               },
               "donate_score": {
-                "type": "number",
-                "example": 0
+                "type": "integer",
+                "example": 0,
+                "description": "Количество донат-очков, использованных при переводе."
               }
-            }
+            },
+            "description": "Разбивка суммы перевода. Набор полей зависит от вида операции."
           },
           "comment": {
             "type": "string",
-            "example": "спасибо"
+            "example": "спасибо",
+            "description": "Текст комментария к переводу, если он передан."
           },
           "id": {
-            "type": "number",
-            "example": 31402848
+            "type": "integer",
+            "example": 31402848,
+            "description": "ID записи в истории ирисок. Используйте его как offset для этого метода."
           },
           "type": {
             "type": "string",
@@ -270,11 +312,14 @@
               "send_with",
               "purchase_tgstars"
             ],
-            "example": "send"
+            "example": "send",
+            "description": "Вид операции. send — перевод другому пользователю, receive — пополнение, trade — операция на бирже, dividends — дивиденды за голду, trade_sale_order — заявка на продажу, send_with — сопутствующий перевод, purchase_tgstars — покупка телеграм-звёзд."
           },
           "peer_id": {
-            "type": "number",
-            "example": 271826548
+            "type": "integer",
+            "example": 123456789,
+            "format": "int64",
+            "description": "Telegram ID второй стороны перевода. Для входящего перевода это отправитель, для исходящего — получатель."
           }
         },
         "required": [
@@ -285,7 +330,93 @@
           "id",
           "type",
           "peer_id"
-        ]
+        ],
+        "description": "Одна запись об изменении баланса ирисок."
+      },
+      "GoldHistoryItem": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Время операции в секундах с начала эпохи Unix.",
+            "example": 1759543048
+          },
+          "amount": {
+            "type": "integer",
+            "example": -1,
+            "description": "Изменение баланса в единицах голды. Положительное число означает зачисление, отрицательное — списание."
+          },
+          "balance": {
+            "type": "integer",
+            "example": 3,
+            "description": "Остаток голды после этой операции."
+          },
+          "to_user_id": {
+            "type": "integer",
+            "example": 123456789,
+            "format": "int64",
+            "description": "ID пользователя, которому адресован перевод. При входящем переводе получателем выступает бот."
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "example": 1,
+                "description": "Общая сумма операции в единицах голды с учётом комиссии."
+              },
+              "amount": {
+                "type": "integer",
+                "example": 1,
+                "description": "Количество голды, которое получает адресат."
+              },
+              "fee": {
+                "type": "number",
+                "example": 0.05,
+                "format": "float",
+                "description": "Размер комиссии за перевод. Значение может быть дробным."
+              },
+              "donate_score": {
+                "type": "integer",
+                "example": 0,
+                "description": "Количество донат-очков, использованных при переводе."
+              }
+            },
+            "description": "Разбивка суммы перевода. Набор полей зависит от вида операции."
+          },
+          "comment": {
+            "type": "string",
+            "example": "спасибо",
+            "description": "Текст комментария к переводу, если он передан."
+          },
+          "id": {
+            "type": "integer",
+            "example": 31402848,
+            "description": "ID записи в истории голды. Используйте его как offset для этого метода."
+          },
+          "type": {
+            "type": "string",
+            "description": "Вид операции. Например, send — отправка, receive — получение, trade_sale_order и trade_buy_order — заявки на продажу и покупку, trade_buy — покупка на бирже, trade_cancel — отмена заявки.",
+            "example": "send"
+          },
+          "peer_id": {
+            "type": "integer",
+            "example": 123456789,
+            "format": "int64",
+            "description": "Telegram ID второй стороны перевода. Для входящего перевода это отправитель, для исходящего — получатель."
+          }
+        },
+        "required": [
+          "date",
+          "amount",
+          "balance",
+          "to_user_id",
+          "id",
+          "type",
+          "peer_id"
+        ],
+        "description": "Одна запись об изменении баланса голды."
       },
       "HistoryDonateScoreItem": {
         "type": "object",
@@ -293,22 +424,23 @@
           "date": {
             "type": "integer",
             "format": "int64",
-            "example": 1759543048000
+            "description": "Время операции в секундах с начала эпохи Unix.",
+            "example": 1759543048
           },
           "amount": {
-            "type": "number",
-            "format": "int",
-            "example": -10
+            "type": "integer",
+            "example": -10,
+            "description": "Изменение баланса в донат-очках. Положительное число означает зачисление, отрицательное — списание."
           },
           "balance": {
-            "type": "number",
-            "format": "integer",
-            "example": 1
+            "type": "integer",
+            "example": 1,
+            "description": "Остаток донат-очков после этой операции."
           },
           "id": {
-            "type": "number",
-            "format": "integer",
-            "example": 42
+            "type": "integer",
+            "example": 42,
+            "description": "ID записи в истории донат-очков. Используйте его как offset для этого метода."
           },
           "type": {
             "type": "string",
@@ -318,11 +450,19 @@
               "receive",
               "receive_with"
             ],
-            "example": "send"
+            "example": "send",
+            "description": "Вид операции. send и receive обозначают отправку и получение очков. send_with и receive_with обозначают движение очков вместе с другим переводом."
           },
           "peer_id": {
-            "type": "number",
-            "example": 271826548
+            "type": "integer",
+            "example": 123456789,
+            "format": "int64",
+            "description": "Telegram ID второй стороны перевода. Для входящего перевода это отправитель, для исходящего — получатель."
+          },
+          "comment": {
+            "type": "string",
+            "example": "Спасибо",
+            "description": "Текст комментария к переводу, если он передан."
           }
         },
         "required": [
@@ -332,7 +472,8 @@
           "id",
           "type",
           "peer_id"
-        ]
+        ],
+        "description": "Одна запись об изменении баланса донат-очков."
       },
       "HistoryDonateScore": {
         "type": "array",
@@ -341,52 +482,67 @@
         },
         "example": [
           {
-            "date": 1759554646000,
+            "date": 1759554646,
             "amount": -1,
             "balance": 299,
             "id": 8916541,
             "type": "send",
-            "peer_id": 271826548
+            "peer_id": 123456789
           }
-        ]
+        ],
+        "description": "Список операций с балансом донат-очков."
       },
-      "HistoryItem": {
+      "NftHistoryItem": {
         "type": "object",
         "properties": {
+          "date": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Время операции в секундах с начала эпохи Unix.",
+            "example": 1759543048
+          },
+          "nft_id": {
+            "type": "integer",
+            "example": 123,
+            "description": "ID подарка в системе Ириса. Чтобы получить карточку подарка, передайте этот ID в nft/info."
+          },
           "id": {
             "type": "integer",
-            "example": 101
-          },
-          "ts": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2025-09-21T10:00:00Z"
+            "example": 1,
+            "description": "ID записи в истории NFT. Используйте его в параметре offset."
           },
           "type": {
             "type": "string",
-            "example": "give"
+            "example": "receive",
+            "description": "Вид операции с подарком. Например, receive означает поступление NFT."
           },
-          "amount": {
-            "type": "number",
-            "format": "float",
-            "example": 10
-          },
-          "user_id": {
+          "peer_id": {
             "type": "integer",
-            "example": 123456789
+            "example": 123456789,
+            "format": "int64",
+            "description": "Telegram ID второй стороны перевода. Для входящего перевода это отправитель, для исходящего — получатель."
           },
-          "comment": {
+          "url_name": {
             "type": "string",
-            "example": "спасибо"
+            "example": "PlushPepe",
+            "description": "Название подарка из ссылки Telegram без номера экземпляра."
           }
         },
-        "additionalProperties": true
+        "required": [
+          "date",
+          "nft_id",
+          "id",
+          "type",
+          "peer_id"
+        ],
+        "description": "Одна запись о перемещении NFT."
       },
       "HistoryResponse": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/History"
-        }
+        },
+        "description": "Список операций с балансом ирисок."
       },
       "UserActivityResponse": {
         "type": "object",
@@ -394,26 +550,34 @@
           "result": {
             "$ref": "#/components/schemas/UserActivityItem"
           }
-        }
+        },
+        "required": [
+          "result"
+        ],
+        "description": "Ответ на запрос user_info/activity."
       },
       "UserActivityItem": {
         "type": "object",
         "properties": {
           "total": {
             "type": "integer",
-            "example": 17002
+            "example": 17002,
+            "description": "Суммарная активность пользователя за всё время наблюдения в Ирисе."
           },
           "week": {
             "type": "integer",
-            "example": 88
+            "example": 88,
+            "description": "Активность пользователя за неделю."
           },
           "month": {
             "type": "integer",
-            "example": 158
+            "example": 158,
+            "description": "Активность пользователя за месяц."
           },
           "day": {
             "type": "integer",
-            "example": 2
+            "example": 2,
+            "description": "Активность пользователя за день."
           }
         },
         "required": [
@@ -421,7 +585,8 @@
           "week",
           "month",
           "day"
-        ]
+        ],
+        "description": "Счётчики активности пользователя в Ирисе."
       },
       "UserStarsResponse": {
         "type": "object",
@@ -429,12 +594,14 @@
           "result": {
             "type": "integer",
             "example": 1775,
-            "format": "int64"
+            "format": "int64",
+            "description": "Количество звёзд, которое Ирис учитывает в показателе звёздности пользователя."
           }
         },
         "required": [
           "result"
-        ]
+        ],
+        "description": "Ответ на запрос user_info/stars."
       },
       "UserRegResponse": {
         "type": "object",
@@ -442,12 +609,14 @@
           "result": {
             "type": "integer",
             "example": 1586842128000,
-            "format": "int64"
+            "format": "int64",
+            "description": "Время первого появления пользователя в Ирисе в миллисекундах с начала эпохи Unix."
           }
         },
         "required": [
           "result"
-        ]
+        ],
+        "description": "Ответ на запрос user_info/reg."
       },
       "UserPocketResponse": {
         "type": "object",
@@ -458,28 +627,28 @@
               "gold": {
                 "type": "integer",
                 "example": 3,
-                "description": "Количество голды"
+                "description": "Количество единиц голды у пользователя."
               },
               "coins": {
                 "type": "integer",
                 "example": 393,
-                "description": "Количество коинов"
+                "description": "Количество коинов в мешке пользователя."
               },
               "sweets": {
                 "type": "number",
                 "format": "float",
                 "example": 6.74,
-                "description": "Количество ирисок"
+                "description": "Остаток ирисок у пользователя, включая дробную часть."
               },
               "stars": {
                 "type": "integer",
                 "example": 0,
-                "description": "Количество звёзд"
+                "description": "Количество звёзд Ириса в мешке пользователя."
               },
               "tgstars": {
                 "type": "integer",
                 "example": 100,
-                "description": "Количество тг-звёзд"
+                "description": "Количество телеграм-звёзд в мешке пользователя."
               }
             },
             "required": [
@@ -489,7 +658,8 @@
               "stars",
               "tgstars"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Балансы активов выбранного пользователя."
           }
         },
         "required": [
@@ -500,9 +670,11 @@
             "gold": 3,
             "coins": 393,
             "sweets": 6.74,
-            "stars": 0
+            "stars": 0,
+            "tgstars": 100
           }
-        }
+        },
+        "description": "Ответ на запрос user_info/pocket."
       },
       "SpamCheckResponse": {
         "type": "object",
@@ -512,15 +684,18 @@
             "properties": {
               "is_spam": {
                 "type": "boolean",
-                "example": false
+                "example": false,
+                "description": "Значение true означает, что Ирис включил пользователя в список спамеров."
               },
               "is_ignore": {
                 "type": "boolean",
-                "example": false
+                "example": false,
+                "description": "Значение true означает, что пользователь находится в списке игнорирования Ириса."
               },
               "is_scam": {
                 "type": "boolean",
-                "example": false
+                "example": false,
+                "description": "Значение true означает, что Ирис отметил пользователя в списке мошенников."
               }
             },
             "required": [
@@ -528,7 +703,8 @@
               "is_ignore",
               "is_scam"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Признаки присутствия пользователя в трёх списках Ириса."
           }
         },
         "required": [
@@ -540,7 +716,8 @@
             "is_ignore": false,
             "is_scam": false
           }
-        }
+        },
+        "description": "Ответ на запрос user_info/spam."
       },
       "TradeBuyResponse": {
         "oneOf": [
@@ -549,12 +726,14 @@
             "properties": {
               "done_volume": {
                 "type": "integer",
-                "example": 1
+                "example": 1,
+                "description": "Сколько единиц голды бот купил сразу. Если сделок ещё не было, значение равно 0."
               },
               "sweets_spent": {
                 "type": "number",
                 "format": "float",
-                "example": 1.74
+                "example": 1.74,
+                "description": "Количество ирисок, потраченных на уже купленную голду."
               }
             },
             "required": [
@@ -565,7 +744,8 @@
             "example": {
               "done_volume": 1,
               "sweets_spent": 1.74
-            }
+            },
+            "description": "Результат исполнения без новой заявки."
           },
           {
             "type": "object",
@@ -573,13 +753,13 @@
               "done_volume": {
                 "type": "integer",
                 "example": 0,
-                "description": "Сколько объёма реально куплено"
+                "description": "Сколько единиц голды бот купил сразу. Если сделок ещё не было, значение равно 0."
               },
               "sweets_spent": {
                 "type": "number",
                 "format": "float",
                 "example": 0.0,
-                "description": "Сколько ирисок потрачено"
+                "description": "Количество ирисок, потраченных на уже купленную голду."
               },
               "new_order": {
                 "type": "object",
@@ -587,18 +767,18 @@
                   "volume": {
                     "type": "integer",
                     "example": 1,
-                    "description": "Объём нового ордера"
+                    "description": "Количество единиц голды, оставшееся в заявке на покупку."
                   },
                   "price": {
                     "type": "number",
                     "format": "float",
                     "example": 1.0,
-                    "description": "Цена ордера"
+                    "description": "Цена за единицу голды в ирисках, указанная в новой заявке."
                   },
                   "id": {
                     "type": "integer",
                     "example": 990866,
-                    "description": "ID ордера"
+                    "description": "ID созданной заявки. Передайте его в trade/cancel_part для частичной отмены."
                   }
                 },
                 "required": [
@@ -606,7 +786,8 @@
                   "price",
                   "id"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "Новая заявка на покупку неисполненного объёма. При полном исполнении поле отсутствует."
               }
             },
             "required": [
@@ -623,9 +804,11 @@
                 "price": 1.0,
                 "id": 990866
               }
-            }
+            },
+            "description": "Результат исполнения с новой заявкой на остаток."
           }
-        ]
+        ],
+        "description": "Результат покупки голды и данные об оставшейся заявке, если она создана."
       },
       "TradeSellResponse": {
         "oneOf": [
@@ -635,13 +818,13 @@
               "done_volume": {
                 "type": "integer",
                 "example": 2,
-                "description": "Объём реально проданный"
+                "description": "Сколько единиц голды бот продал сразу. Если сделок ещё не было, значение равно 0."
               },
               "sweets_received": {
                 "type": "number",
                 "format": "float",
                 "example": 3.42,
-                "description": "Сколько ирисок получено"
+                "description": "Количество ирисок, полученных за уже проданную голду."
               }
             },
             "required": [
@@ -652,7 +835,8 @@
             "example": {
               "done_volume": 2,
               "sweets_received": 3.42
-            }
+            },
+            "description": "Результат исполнения без новой заявки."
           },
           {
             "type": "object",
@@ -660,13 +844,13 @@
               "done_volume": {
                 "type": "integer",
                 "example": 0,
-                "description": "Объём реально проданный"
+                "description": "Сколько единиц голды бот продал сразу. Если сделок ещё не было, значение равно 0."
               },
               "sweets_received": {
                 "type": "number",
                 "format": "float",
                 "example": 0.0,
-                "description": "Сколько ирисок получено"
+                "description": "Количество ирисок, полученных за уже проданную голду."
               },
               "new_order": {
                 "type": "object",
@@ -674,18 +858,18 @@
                   "volume": {
                     "type": "integer",
                     "example": 1,
-                    "description": "Объём нового ордера"
+                    "description": "Количество единиц голды, оставшееся в заявке на продажу."
                   },
                   "price": {
                     "type": "number",
                     "format": "float",
                     "example": 10.0,
-                    "description": "Цена ордера"
+                    "description": "Цена за единицу голды в ирисках, указанная в новой заявке."
                   },
                   "id": {
                     "type": "integer",
                     "example": 990876,
-                    "description": "ID ордера"
+                    "description": "ID созданной заявки. Передайте его в trade/cancel_part для частичной отмены."
                   }
                 },
                 "required": [
@@ -693,7 +877,8 @@
                   "price",
                   "id"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "Новая заявка на продажу неисполненного объёма. При полном исполнении поле отсутствует."
               }
             },
             "required": [
@@ -710,9 +895,11 @@
                 "price": 10.0,
                 "id": 990876
               }
-            }
+            },
+            "description": "Результат исполнения с новой заявкой на остаток."
           }
-        ]
+        ],
+        "description": "Результат продажи голды и данные об оставшейся заявке, если она создана."
       },
       "CancelResponse": {
         "type": "object",
@@ -723,20 +910,21 @@
               "gold": {
                 "type": "integer",
                 "example": 0,
-                "description": "Количество возвращённого голды"
+                "description": "Сколько единиц голды вернулось в мешок после отмены продажи."
               },
               "sweets": {
                 "type": "number",
                 "format": "float",
                 "example": 1.0,
-                "description": "Количество возвращённых ирисок"
+                "description": "Сколько ирисок вернулось в мешок после отмены покупки."
               }
             },
             "required": [
               "gold",
               "sweets"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Активы, которые вернулись в мешок бота после отмены."
           }
         },
         "required": [
@@ -747,59 +935,62 @@
             "gold": 0,
             "sweets": 1.0
           }
-        }
+        },
+        "description": "Ответ на запрос trade/cancel_part."
       },
       "TradeOrdersResponse": {
         "type": "object",
         "properties": {
           "buy": {
             "type": "array",
-            "description": "Список заявок на покупку",
+            "description": "Заявки покупателей голды.",
             "items": {
               "type": "object",
               "properties": {
                 "volume": {
                   "type": "integer",
                   "example": 1646,
-                  "description": "Объём покупки"
+                  "description": "Сколько единиц голды предлагают купить по этой цене."
                 },
                 "price": {
                   "type": "number",
                   "format": "float",
                   "example": 1.74,
-                  "description": "Цена покупки"
+                  "description": "Цена за единицу голды в ирисках."
                 }
               },
               "required": [
                 "volume",
                 "price"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Позиция в списке заявок покупателей."
             }
           },
           "sell": {
             "type": "array",
-            "description": "Список заявок на продажу",
+            "description": "Заявки продавцов голды.",
             "items": {
               "type": "object",
               "properties": {
                 "volume": {
                   "type": "integer",
                   "example": 4692,
-                  "description": "Объём продажи"
+                  "description": "Сколько единиц голды предлагают продать по этой цене."
                 },
                 "price": {
                   "type": "number",
                   "format": "float",
                   "example": 1.76,
-                  "description": "Цена продажи"
+                  "description": "Цена за единицу голды в ирисках."
                 }
               },
               "required": [
                 "volume",
                 "price"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Позиция в списке заявок продавцов."
             }
           }
         },
@@ -829,7 +1020,8 @@
               "price": 1.77
             }
           ]
-        }
+        },
+        "description": "Биржевой стакан с отдельными списками цен и объёмов для покупки и продажи."
       },
       "TradeDealsResponse": {
         "type": "array",
@@ -838,26 +1030,30 @@
           "properties": {
             "id": {
               "type": "integer",
-              "example": 661706
+              "example": 661706,
+              "description": "ID сделки. Его можно передать в параметре id для выборки сделок."
             },
             "group_id": {
               "type": "integer",
-              "example": 661702
+              "example": 661702,
+              "description": "Общий ID группы связанных сделок. У одиночной сделки поле может отсутствовать."
             },
             "date": {
               "type": "integer",
               "format": "int64",
               "example": 1759654694,
-              "description": "UNIX-время сделки в секундах"
+              "description": "Время исполнения сделки в секундах с начала эпохи Unix."
             },
             "price": {
               "type": "number",
               "format": "float",
-              "example": 1.75
+              "example": 1.75,
+              "description": "Цена сделки в ирисках за единицу голды."
             },
             "volume": {
               "type": "integer",
-              "example": 30
+              "example": 30,
+              "description": "Количество единиц голды, обменянных в этой сделке."
             },
             "type": {
               "type": "string",
@@ -865,18 +1061,21 @@
                 "buy",
                 "sell"
               ],
-              "example": "sell"
+              "example": "sell",
+              "description": "Направление сделки. buy — покупка голды, sell — продажа."
             }
           },
           "required": [
             "id",
-            "group_id",
             "date",
             "price",
             "volume",
             "type"
-          ]
-        }
+          ],
+          "additionalProperties": false,
+          "description": "Одна совершённая сделка на бирже."
+        },
+        "description": "Список исполненных сделок с ценой, объёмом и временем исполнения."
       },
       "GetUpdatesResponse": {
         "type": "array",
@@ -886,7 +1085,7 @@
             "id": {
               "type": "integer",
               "example": 11,
-              "description": "ID события"
+              "description": "ID события для следующего запроса getUpdates. У записи истории внутри object есть собственный id."
             },
             "type": {
               "type": "string",
@@ -894,20 +1093,37 @@
                 "sweets_log",
                 "gold_log",
                 "donate_score_log",
-                "tgstars_log"
+                "tg_stars_log",
+                "nft_log"
               ],
               "example": "donate_score_log",
-              "description": "Тип события: sweets_log — операции с ирисками, gold_log — с голдой, donate_score_log — с донат-очками, tgstars_log — с телеграм-звёздами"
+              "description": "Тип события определяет содержимое object. sweets_log — ириски, gold_log — голда, donate_score_log — донат-очки, tg_stars_log — телеграм-звёзды, nft_log — NFT."
             },
             "date": {
               "type": "integer",
               "format": "int64",
               "example": 1756286741,
-              "description": "Время события в формате UNIX (секунды)"
+              "description": "Время события в секундах с начала эпохи Unix."
             },
             "object": {
-              "type": "object",
-              "description": "Объект события, структура совпадает с объектами из pocket/sweets/history, pocket/gold/history, pocket/donate_score/history или pocket/tgstars/history"
+              "description": "Запись из истории соответствующего актива. Событие по валюте содержит одну запись истории этой валюты, а событие по NFT — одну запись из nft/history.",
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/History"
+                },
+                {
+                  "$ref": "#/components/schemas/GoldHistoryItem"
+                },
+                {
+                  "$ref": "#/components/schemas/HistoryDonateScoreItem"
+                },
+                {
+                  "$ref": "#/components/schemas/TgStarsHistoryItem"
+                },
+                {
+                  "$ref": "#/components/schemas/NftHistoryItem"
+                }
+              ]
             }
           },
           "required": [
@@ -915,14 +1131,17 @@
             "type",
             "date",
             "object"
-          ]
-        }
+          ],
+          "description": "Одно событие из очереди обновлений бота."
+        },
+        "description": "Список событий. В каждом элементе поле type определяет структуру object."
       },
       "IrisAgentsResponse": {
         "type": "array",
         "items": {
           "type": "integer",
-          "format": "int64"
+          "format": "int64",
+          "description": "Telegram ID одного агента Ириса. Храните его как 64-битное целое число."
         },
         "example": [
           571497337,
@@ -935,20 +1154,22 @@
           5484288853,
           1082239406,
           661079614
-        ]
+        ],
+        "description": "Список числовых Telegram ID агентов Ириса."
       },
       "LastVersionResponse": {
         "type": "object",
         "properties": {
           "result": {
             "type": "string",
-            "example": "0.3",
-            "description": "Текущая версия API Iris"
+            "example": "0.5",
+            "description": "Номер версии API в виде строки, например \"0.5\". В пути запроса перед этим значением ставится v."
           }
         },
         "required": [
           "result"
-        ]
+        ],
+        "description": "Ответ на запрос last_version."
       }
     }
   },
@@ -959,7 +1180,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -970,10 +1191,10 @@
         "tags": [
           "Pocket"
         ],
-        "summary": "Получить баланс мешка (голда, ириски, донат очки)",
+        "summary": "Получить баланс мешка (голда, ириски, донат-очки и тг-звёзды)",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Текущие остатки на счёте бота в Ирисе.",
             "content": {
               "application/json": {
                 "schema": {
@@ -985,88 +1206,30 @@
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос pocket/balance."
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "В пути указана неверная версия API.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 },
-                "examples": {
-                  "missing_required_param": {
-                    "summary": "Не указан обязательный параметр",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Required parameter \"{parameter}\" is absent"
-                      }
-                    }
-                  },
-                  "bad_user_id": {
-                    "summary": "Неверный user_id",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "User is 0 or not a number"
-                      }
-                    }
-                  },
-                  "denied_receiving": {
-                    "summary": "Переводы пользователю запрещены",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "User denied receiving"
-                      }
-                    }
-                  },
-                  "comment_too_long": {
-                    "summary": "Комментарий слишком длинный",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Длина текста слишком длинная"
-                      }
-                    }
-                  },
-                  "links_forbidden": {
-                    "summary": "Запрещены ссылки",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Ссылки на сторонние сайты в тексте запрещены"
-                      }
-                    }
-                  },
-                  "mentions_forbidden": {
-                    "summary": "Запрещены обращения",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Обращения к пользователям в тексте запрещены"
-                      }
-                    }
-                  },
-                  "too_many_emojis": {
-                    "summary": "Слишком много смайлов",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Слишком много смайлов в тексте"
-                      }
-                    }
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "description": "Version is wrong"
                   }
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1082,7 +1245,7 @@
             }
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1098,7 +1261,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1113,7 +1276,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Показывает остатки четырёх видов активов в мешке бота. Для баланса пользователя используйте user_info/pocket."
       }
     },
     "/{token}/pocket/sweets/give": {
@@ -1122,7 +1286,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -1136,19 +1300,11 @@
         "summary": "Передать ириски пользователю",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "ID транзакции по переводу ирисок.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/GiveResult"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/GiveResult"
                 }
               }
             }
@@ -1226,10 +1382,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1281,10 +1437,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1313,7 +1469,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "Для операции не хватает средств."
           }
         },
         "parameters": [
@@ -1324,8 +1480,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот отправляет перевод."
           },
           {
             "name": "amount",
@@ -1336,7 +1494,8 @@
               "format": "float",
               "minimum": 1e-08,
               "example": 10
-            }
+            },
+            "description": "Количество ирисок, которое получит пользователь. Можно передать дробное число от 0,00000001."
           },
           {
             "name": "comment",
@@ -1344,8 +1503,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "example": "спасибо"
-            }
+              "example": "спасибо",
+              "maxLength": 128
+            },
+            "description": "Комментарий к переводу, не более 128 символов. Ссылки на сторонние сайты и упоминания пользователей запрещены."
           },
           {
             "name": "without_donate_score",
@@ -1354,19 +1515,21 @@
             "schema": {
               "type": "boolean",
               "example": false
-            }
+            },
+            "description": "Передайте true, чтобы отключить использование донат-очков при переводе."
           },
           {
             "name": "donate_score",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "number",
-              "format": "int",
+              "type": "integer",
               "example": -1
-            }
+            },
+            "description": "Максимальное число донат-очков, которое можно использовать для этого перевода."
           }
-        ]
+        ],
+        "description": "Переводит ириски из мешка бота указанному пользователю."
       }
     },
     "/{token}/pocket/gold/give": {
@@ -1375,7 +1538,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -1389,19 +1552,11 @@
         "summary": "Передать голду пользователю",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "ID транзакции по переводу голды.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/GiveResult"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/GiveResult"
                 }
               }
             }
@@ -1479,10 +1634,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1534,10 +1689,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1566,7 +1721,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "Для операции не хватает средств."
           }
         },
         "parameters": [
@@ -1577,8 +1732,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот отправляет перевод."
           },
           {
             "name": "amount",
@@ -1586,9 +1743,10 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1e-08,
+              "minimum": 1,
               "example": 10
-            }
+            },
+            "description": "Количество единиц голды для отправки. Минимум 1."
           },
           {
             "name": "comment",
@@ -1596,8 +1754,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "example": "спасибо"
-            }
+              "example": "спасибо",
+              "maxLength": 128
+            },
+            "description": "Комментарий к переводу, не более 128 символов. Ссылки на сторонние сайты и упоминания пользователей запрещены."
           },
           {
             "name": "without_donate_score",
@@ -1606,19 +1766,21 @@
             "schema": {
               "type": "boolean",
               "example": false
-            }
+            },
+            "description": "Передайте true, чтобы отключить использование донат-очков при переводе."
           },
           {
             "name": "donate_score",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "number",
-              "format": "int",
+              "type": "integer",
               "example": -1
-            }
+            },
+            "description": "Максимальное число донат-очков, которое можно использовать для этого перевода."
           }
-        ]
+        ],
+        "description": "Переводит голду из мешка бота указанному пользователю."
       }
     },
     "/{token}/pocket/donate_score/give": {
@@ -1627,7 +1789,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -1641,25 +1803,17 @@
         "summary": "Передать очки доната пользователю",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "ID транзакции по переводу донат-очков.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/GiveResult"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/GiveResult"
                 }
               }
             }
           },
           "400": {
-            "description": "Возможные ошибки: 1 — Required parameter \"{parameter}\" is absent; 2 — User is 0 or not a number; 3 — User denied receiving; 4 — Длина текста слишком длинная (максимум 128 символов); 5 — Ссылки на сторонние сайты в тексте запрещены; 6 — Обращения к пользователям в тексте запрещены; 7 — Слишком много смайлов в тексте (максимум 99)",
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1734,7 +1888,7 @@
             }
           },
           "404": {
-            "description": "16 — User not found",
+            "description": "Ирис не нашёл пользователя с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1750,7 +1904,7 @@
             }
           },
           "409": {
-            "description": "19 — Not enough {currently}. Need {quantity}",
+            "description": "Для операции не хватает средств.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1760,6 +1914,38 @@
                   "error": {
                     "code": 409,
                     "description": "Not enough {currently}. Need {quantity}"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
                   }
                 }
               }
@@ -1775,7 +1961,8 @@
               "type": "integer",
               "minimum": 1,
               "example": 5
-            }
+            },
+            "description": "Сколько донат-очков передать пользователю. Минимум 1."
           },
           {
             "name": "user_id",
@@ -1784,8 +1971,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот отправляет перевод."
           },
           {
             "name": "comment",
@@ -1793,10 +1982,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "example": "на наклейки"
-            }
+              "example": "на наклейки",
+              "maxLength": 128
+            },
+            "description": "Комментарий к переводу, не более 128 символов. Ссылки на сторонние сайты и упоминания пользователей запрещены."
           }
-        ]
+        ],
+        "description": "Переводит донат-очки из мешка бота указанному пользователю."
       }
     },
     "/{token}/pocket/sweets/history": {
@@ -1805,7 +1997,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -1824,21 +2016,22 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "Число записей в ответе. При 0 сервер выбирает размер выборки."
           },
           {
             "name": "offset",
             "in": "query",
             "schema": {
               "type": "integer",
-              "minimum": 1,
-              "maximum": 200
-            }
+              "minimum": 0
+            },
+            "description": "Минимальный ID записи, начиная с 0. В ответ входят записи с id ≥ offset, включая саму границу."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список операций с балансом ирисок.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1847,13 +2040,17 @@
                     "result": {
                       "$ref": "#/components/schemas/HistoryResponse"
                     }
-                  }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "description": "Ответ на запрос pocket/sweets/history."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1869,7 +2066,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Ирис не нашёл бота с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1883,8 +2080,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Показывает, как менялся баланс ирисок в мешке бота. Для каждой операции возвращает изменение и остаток после неё."
       }
     },
     "/{token}/pocket/gold/history": {
@@ -1893,7 +2107,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -1913,7 +2127,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 200
-            }
+            },
+            "description": "Число записей в ответе, от 1 до 200."
           },
           {
             "name": "offset",
@@ -1921,27 +2136,36 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "Минимальный ID записи, начиная с 0. В ответ входят записи с id ≥ offset, включая саму границу."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список операций с балансом голды.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "result": {
-                      "$ref": "#/components/schemas/HistoryResponse"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GoldHistoryItem"
+                      },
+                      "description": "Список операций с балансом голды."
                     }
-                  }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "description": "Ответ на запрос pocket/gold/history."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1957,7 +2181,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1987,7 +2211,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2002,7 +2226,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Показывает, как менялся баланс голды в мешке бота. Для каждой операции возвращает изменение и остаток после неё."
       }
     },
     "/{token}/pocket/donate_score/history": {
@@ -2011,7 +2236,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2030,7 +2255,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "Минимальный ID записи, начиная с 0. В ответ входят записи с id ≥ offset, включая саму границу."
           },
           {
             "name": "limit",
@@ -2039,12 +2265,13 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 200
-            }
+            },
+            "description": "Число записей в ответе, от 1 до 200."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список операций с балансом донат-очков.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2053,13 +2280,17 @@
                     "result": {
                       "$ref": "#/components/schemas/HistoryDonateScore"
                     }
-                  }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "description": "Ответ на запрос pocket/donate_score/history."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2075,7 +2306,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Ирис не нашёл бота с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2089,8 +2320,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Показывает, как менялся баланс донат-очков в мешке бота. Для каждой операции возвращает изменение и остаток после неё."
       }
     },
     "/{token}/pocket/tgstars/give": {
@@ -2099,7 +2347,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2113,19 +2361,11 @@
         "summary": "Передать тг-звёзды пользователю",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Числовой результат перевода звёзд. Связь с ID записи в истории не подтверждена.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/GiveResult"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/GiveResult"
                 }
               }
             }
@@ -2212,10 +2452,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2267,10 +2507,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2299,7 +2539,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "Для операции не хватает средств."
           }
         },
         "parameters": [
@@ -2311,7 +2551,8 @@
               "type": "integer",
               "minimum": 1,
               "example": 10
-            }
+            },
+            "description": "Сколько телеграм-звёзд отправить пользователю. Минимум 1."
           },
           {
             "name": "user_id",
@@ -2320,8 +2561,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот отправляет перевод."
           },
           {
             "name": "comment",
@@ -2329,10 +2572,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "example": "спасибо"
-            }
+              "example": "спасибо",
+              "maxLength": 128
+            },
+            "description": "Комментарий к переводу, не более 128 символов. Ссылки на сторонние сайты и упоминания пользователей запрещены."
           }
-        ]
+        ],
+        "description": "Переводит телеграм-звёзды из мешка бота указанному пользователю."
       }
     },
     "/{token}/pocket/tgstars/history": {
@@ -2341,7 +2587,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2362,7 +2608,7 @@
               "type": "integer",
               "minimum": 0
             },
-            "description": "ID записи, начиная с которой нужно вернуть данные"
+            "description": "Минимальный ID записи, начиная с 0. В ответ входят записи с id ≥ offset, включая саму границу."
           },
           {
             "name": "limit",
@@ -2374,12 +2620,12 @@
               "maximum": 200,
               "default": 200
             },
-            "description": "Количество записей (по умолчанию 200)"
+            "description": "Число записей в ответе, от 1 до 200. По умолчанию 200."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список операций с балансом телеграм-звёзд.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2388,13 +2634,17 @@
                     "result": {
                       "$ref": "#/components/schemas/TgStarsHistory"
                     }
-                  }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "description": "Ответ на запрос pocket/tgstars/history."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2410,7 +2660,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2440,7 +2690,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2455,7 +2705,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Показывает, как менялся баланс телеграм-звёзд в мешке бота. Для каждой операции возвращает изменение и остаток после неё."
       }
     },
     "/{token}/pocket/tgstars/buy": {
@@ -2464,7 +2715,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2478,19 +2729,11 @@
         "summary": "Купить тг-звёзды за ириски",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Числовой результат покупки. Связь с ID записи в истории не подтверждена. Стоимость в ирисках возвращает pocket/tgstars/price.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/GiveResult"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/GiveResult"
                 }
               }
             }
@@ -2523,7 +2766,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "409": {
             "content": {
@@ -2539,10 +2782,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Для операции не хватает средств."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2558,7 +2801,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Ирис не нашёл бота с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2568,6 +2811,22 @@
                   "error": {
                     "code": 404,
                     "description": "No such bot"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
                   }
                 }
               }
@@ -2583,9 +2842,11 @@
               "type": "integer",
               "minimum": 1,
               "example": 10
-            }
+            },
+            "description": "Число телеграм-звёзд, которое бот покупает за ириски. Минимум 1."
           }
-        ]
+        ],
+        "description": "Покупает телеграм-звёзды за ириски из мешка бота. Проверить стоимость заранее можно через pocket/tgstars/price."
       }
     },
     "/{token}/pocket/tgstars/price": {
@@ -2594,7 +2855,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2608,19 +2869,11 @@
         "summary": "Оценка стоимости покупки тг-звёзд",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Расчёт стоимости покупки звёзд.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/TgStarsPriceResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/TgStarsPriceResponse"
                 }
               }
             }
@@ -2653,10 +2906,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2672,7 +2925,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2702,7 +2955,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2727,9 +2980,11 @@
               "type": "integer",
               "minimum": 1,
               "example": 10
-            }
+            },
+            "description": "Число телеграм-звёзд, для которого нужно рассчитать цену. Минимум 1."
           }
-        ]
+        ],
+        "description": "Рассчитывает стоимость выбранного количества телеграм-звёзд в ирисках. Средства остаются на счёте."
       }
     },
     "/{token}/pocket/enable": {
@@ -2738,7 +2993,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2752,22 +3007,17 @@
         "summary": "Открыть доступ к мешку",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил открытие доступа к мешку. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  }
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2783,7 +3033,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2813,7 +3063,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2828,7 +3078,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Открывает доступ к мешку бота."
       }
     },
     "/{token}/pocket/disable": {
@@ -2837,7 +3088,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2851,22 +3102,17 @@
         "summary": "Закрыть доступ к мешку",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил закрытие доступа к мешку. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  }
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2882,7 +3128,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2912,7 +3158,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2927,7 +3173,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Закрывает доступ к мешку бота."
       }
     },
     "/{token}/pocket/allow_all": {
@@ -2936,7 +3183,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -2950,22 +3197,17 @@
         "summary": "Разрешить всем переводить в мешок",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил разрешение на входящие переводы от всех пользователей. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  }
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2981,7 +3223,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3011,7 +3253,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3026,7 +3268,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Разрешает всем пользователям переводить активы в мешок бота."
       }
     },
     "/{token}/pocket/deny_all": {
@@ -3035,7 +3278,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3049,22 +3292,17 @@
         "summary": "Запретить всем переводить в мешок",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил запрет входящих переводов от всех пользователей. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  }
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3080,7 +3318,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3110,7 +3348,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3125,7 +3363,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Запрещает всем пользователям переводить активы в мешок бота."
       }
     },
     "/{token}/pocket/allow_user": {
@@ -3134,7 +3373,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3148,19 +3387,11 @@
         "summary": "Разрешить пользователю переводить в мешок",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил разрешение на входящие переводы от этого пользователя. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
@@ -3193,10 +3424,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3212,7 +3443,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3242,7 +3473,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3266,10 +3497,13 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот разрешает отправлять активы в мешок бота."
           }
-        ]
+        ],
+        "description": "Разрешает выбранному пользователю переводить активы в мешок бота."
       }
     },
     "/{token}/pocket/deny_user": {
@@ -3278,7 +3512,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3292,19 +3526,11 @@
         "summary": "Запретить пользователю переводить в мешок",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "При true Ирис подтвердил запрет входящих переводов от этого пользователя. При false подтверждения нет.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/OkResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
@@ -3337,10 +3563,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3356,7 +3582,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3386,7 +3612,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3410,10 +3636,13 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, которому бот запрещает отправлять активы в мешок бота."
           }
-        ]
+        ],
+        "description": "Запрещает выбранному пользователю переводить активы в мешок бота."
       }
     },
     "/{token}/getUpdates": {
@@ -3422,7 +3651,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3442,7 +3671,7 @@
               "type": "integer",
               "minimum": 0
             },
-            "description": "ID последнего полученного события. Следующие события будут возвращены с id > offset."
+            "description": "ID последнего обработанного события, от 0. В ответ попадут только события с id > offset."
           },
           {
             "name": "limit",
@@ -3451,12 +3680,13 @@
               "type": "integer",
               "minimum": 1,
               "example": 1
-            }
+            },
+            "description": "Максимальное число событий в ответе. Минимум 1."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список событий. В каждом элементе поле type определяет структуру object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3465,13 +3695,17 @@
                     "result": {
                       "$ref": "#/components/schemas/GetUpdatesResponse"
                     }
-                  }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "description": "Ответ на запрос getUpdates."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3487,7 +3721,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3517,7 +3751,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3532,7 +3766,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Возвращает события бота. Для следующего запроса передайте в offset наибольший ID уже обработанного события."
       }
     },
     "/{token}/user_info/reg": {
@@ -3541,7 +3776,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3555,19 +3790,11 @@
         "summary": "Первое появление пользователя",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Время первого появления пользователя в Ирисе в миллисекундах с начала эпохи Unix.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/UserRegResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/UserRegResponse"
                 }
               }
             }
@@ -3586,10 +3813,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "В запросе отсутствует обязательный параметр."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3618,10 +3845,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Пользователь не предоставил боту разрешение reg."
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3651,7 +3878,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3675,10 +3902,13 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, данные которого запрашивает бот."
           }
-        ]
+        ],
+        "description": "Возвращает момент, когда Ирис впервые зарегистрировал пользователя. Требуется разрешение reg."
       }
     },
     "/{token}/user_info/activity": {
@@ -3687,7 +3917,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3701,19 +3931,11 @@
         "summary": "Активность пользователя (day/week/month/total)",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Счётчики активности пользователя в Ирисе.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/UserActivityResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/UserActivityResponse"
                 }
               }
             }
@@ -3732,7 +3954,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "В запросе отсутствует обязательный параметр."
           },
           "403": {
             "content": {
@@ -3748,7 +3970,39 @@
                 }
               }
             },
-            "description": ""
+            "description": "Пользователь не предоставил боту разрешение activity."
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -3759,10 +4013,13 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, данные которого запрашивает бот."
           }
-        ]
+        ],
+        "description": "Показывает статистику активности пользователя за несколько периодов. Требуется разрешение activity."
       }
     },
     "/{token}/user_info/spam": {
@@ -3771,7 +4028,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3785,19 +4042,11 @@
         "summary": "Статус в базах spam/scam/ignore",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Признаки присутствия пользователя в трёх списках Ириса.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/SpamCheckResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/SpamCheckResponse"
                 }
               }
             }
@@ -3816,7 +4065,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "В запросе отсутствует обязательный параметр."
           },
           "403": {
             "content": {
@@ -3832,10 +4081,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Пользователь не предоставил боту разрешение spam."
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3851,7 +4100,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3861,6 +4110,22 @@
                   "error": {
                     "code": 429,
                     "description": "Flood control"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
                   }
                 }
               }
@@ -3875,10 +4140,13 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
-            }
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, данные которого запрашивает бот."
           }
-        ]
+        ],
+        "description": "Проверяет, в каких списках модерации Ириса отмечен пользователь. Каждый признак проверяется отдельно. Требуется разрешение spam."
       }
     },
     "/{token}/user_info/stars": {
@@ -3887,7 +4155,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -3901,19 +4169,11 @@
         "summary": "Звёздность пользователя",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Количество звёзд, которое Ирис учитывает в показателе звёздности пользователя.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/UserStarsResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/UserStarsResponse"
                 }
               }
             }
@@ -3932,7 +4192,7 @@
                 }
               }
             },
-            "description": ""
+            "description": "В запросе отсутствует обязательный параметр."
           },
           "403": {
             "content": {
@@ -3948,62 +4208,10 @@
                 }
               }
             },
-            "description": ""
-          }
-        },
-        "parameters": [
-          {
-            "name": "user_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "example": 123456789
-            }
-          }
-        ]
-      }
-    },
-    "/{token}/user_info/pocket": {
-      "parameters": [
-        {
-          "name": "token",
-          "in": "path",
-          "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
-          "schema": {
-            "type": "string",
-            "example": "12345_abcdEFGH"
-          }
-        }
-      ],
-      "get": {
-        "tags": [
-          "UserInfo"
-        ],
-        "summary": "Информация о мешке пользователя",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/UserPocketResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
-                }
-              }
-            }
+            "description": "Пользователь не предоставил боту разрешение stars."
           },
-          "400": {
-            "description": "1 — Required parameter \"{parameter}\" is absent",
+          "401": {
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4011,47 +4219,15 @@
                 },
                 "example": {
                   "error": {
-                    "code": 400,
-                    "description": "Required parameter \"{parameter}\" is absent"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "14 — Rights are not given",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "error": {
-                    "code": 403,
-                    "description": "Rights are not given"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Handler Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "error": {
-                    "code": 404,
-                    "description": "Handler Not Found"
+                    "code": 401,
+                    "description": "Invalid token"
                   }
                 }
               }
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4075,10 +4251,140 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, данные которого запрашивает бот."
+          }
+        ],
+        "description": "Показывает звёздность пользователя в Ирисе. Баланс телеграм-звёзд доступен в user_info/pocket. Требуется разрешение stars."
+      }
+    },
+    "/{token}/user_info/pocket": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
+          "schema": {
+            "type": "string",
+            "example": "12345_abcdEFGH"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "UserInfo"
+        ],
+        "summary": "Информация о мешке пользователя",
+        "responses": {
+          "200": {
+            "description": "Балансы активов выбранного пользователя.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPocketResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "В запросе отсутствует обязательный параметр.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "description": "Required parameter \"{parameter}\" is absent"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Пользователь не предоставил боту разрешение pocket.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 403,
+                    "description": "Rights are not given"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ирис не нашёл запрошенный метод.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 404,
+                    "description": "Handler Not Found"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
+                  }
+                }
+              }
             }
           }
-        ]
+        },
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 123456789,
+              "format": "int64"
+            },
+            "description": "Telegram ID пользователя, данные которого запрашивает бот."
+          }
+        ],
+        "description": "Возвращает содержимое мешка пользователя, который разрешил боту его просматривать. Требуется разрешение pocket."
       }
     },
     "/{token}/trade/buy": {
@@ -4087,7 +4393,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4101,7 +4407,7 @@
         "summary": "Создать заявку на покупку голды",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Результат покупки голды и данные об оставшейся заявке, если она создана.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4113,7 +4419,8 @@
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос trade/buy."
                 }
               }
             }
@@ -4155,10 +4462,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4174,7 +4481,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Ирис не нашёл бота с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4184,6 +4491,22 @@
                   "error": {
                     "code": 404,
                     "description": "No such bot"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
                   }
                 }
               }
@@ -4201,20 +4524,22 @@
               "minimum": 0.01,
               "maximum": 1000000,
               "example": 12.34
-            }
+            },
+            "description": "Максимальная цена в ирисках за единицу голды. Допустимо от 0,01 до 1 000 000."
           },
           {
             "name": "volume",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "number",
-              "format": "float",
-              "minimum": 1e-08,
+              "type": "integer",
+              "minimum": 1,
               "example": 5
-            }
+            },
+            "description": "Сколько единиц голды бот хочет купить. Минимум 1."
           }
-        ]
+        ],
+        "description": "Выставляет заявку на покупку голды за ириски. Если сразу не удалось исполнить весь объём, Ирис создаёт заявку на остаток и возвращает её в new_order."
       }
     },
     "/{token}/trade/sell": {
@@ -4223,7 +4548,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4237,7 +4562,7 @@
         "summary": "Создать заявку на продажу голды",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Результат продажи голды и данные об оставшейся заявке, если она создана.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4249,7 +4574,8 @@
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос trade/sell."
                 }
               }
             }
@@ -4291,10 +4617,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4310,7 +4636,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4320,6 +4646,22 @@
                   "error": {
                     "code": 429,
                     "description": "Flood control"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
                   }
                 }
               }
@@ -4337,20 +4679,22 @@
               "minimum": 0.01,
               "maximum": 1000000,
               "example": 12.34
-            }
+            },
+            "description": "Минимальная цена в ирисках за единицу голды. Допустимо от 0,01 до 1 000 000."
           },
           {
             "name": "volume",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "number",
-              "format": "float",
-              "minimum": 1e-08,
+              "type": "integer",
+              "minimum": 1,
               "example": 5
-            }
+            },
+            "description": "Сколько единиц голды бот хочет продать. Минимум 1."
           }
-        ]
+        ],
+        "description": "Выставляет заявку на продажу голды за ириски. Если сразу не удалось исполнить весь объём, Ирис создаёт заявку на остаток и возвращает её в new_order."
       }
     },
     "/{token}/trade/cancel_price": {
@@ -4359,7 +4703,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4373,19 +4717,11 @@
         "summary": "Отменить все заявки по указанной цене",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Активы, которые вернулись в мешок бота после отмены.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/CancelResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/CancelResponse"
                 }
               }
             }
@@ -4418,10 +4754,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4437,7 +4773,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4447,6 +4783,22 @@
                   "error": {
                     "code": 429,
                     "description": "Flood control"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
                   }
                 }
               }
@@ -4464,9 +4816,11 @@
               "minimum": 0.01,
               "maximum": 1000000,
               "example": 11.11
-            }
+            },
+            "description": "Цена снимаемых заявок в ирисках за единицу голды. Допустимо от 0,01 до 1 000 000."
           }
-        ]
+        ],
+        "description": "Снимает все заявки бота по указанной цене."
       }
     },
     "/{token}/trade/cancel_all": {
@@ -4475,7 +4829,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4489,22 +4843,17 @@
         "summary": "Отменить все заявки бота",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Активы, которые вернулись в мешок бота после отмены.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/CancelResponse"
-                    }
-                  }
+                  "$ref": "#/components/schemas/CancelResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4520,7 +4869,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Ирис не нашёл бота с указанным ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4534,8 +4883,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 429,
+                    "description": "Flood control"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Снимает все открытые заявки бота на покупку и продажу голды."
       }
     },
     "/{token}/trade/cancel_part": {
@@ -4544,7 +4910,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4556,7 +4922,8 @@
           "required": false,
           "schema": {
             "type": "integer"
-          }
+          },
+          "description": "ID заявки на бирже. Его можно получить из result.new_order.id при покупке или продаже."
         },
         {
           "name": "volume",
@@ -4565,7 +4932,8 @@
           "schema": {
             "type": "number",
             "format": "float"
-          }
+          },
+          "description": "Количество единиц голды, которое нужно снять с заявки."
         }
       ],
       "get": {
@@ -4575,19 +4943,11 @@
         "summary": "Частичная отмена заявок",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Активы, которые вернулись в мешок бота после отмены.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "$ref": "#/components/schemas/CancelResponse"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/CancelResponse"
                 }
               }
             }
@@ -4620,10 +4980,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4639,7 +4999,37 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "noSuchBot": {
+                    "summary": "Бот не найден",
+                    "value": {
+                      "error": {
+                        "code": 404,
+                        "description": "No such bot"
+                      }
+                    }
+                  },
+                  "orderNotFound": {
+                    "summary": "Заявка не найдена",
+                    "value": {
+                      "error": {
+                        "code": 404,
+                        "description": "Order not found"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4647,17 +5037,30 @@
                 },
                 "example": {
                   "error": {
-                    "code": 404,
-                    "description": "No such bot"
+                    "code": 429,
+                    "description": "Flood control"
                   }
                 }
               }
             }
           }
-        }
+        },
+        "description": "Уменьшает объём открытой заявки бота. Если объём отмены равен остатку заявки или превышает его, заявка снимается целиком."
       }
     },
-    "/trade/orderbook": {
+    "/{token}/trade/orderbook": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
+          "schema": {
+            "type": "string",
+            "example": "12345_abcdEFGH"
+          }
+        }
+      ],
       "get": {
         "tags": [
           "Trade"
@@ -4665,7 +5068,7 @@
         "summary": "Текущий стакан заявок Ирис-биржи",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Биржевой стакан с отдельными списками цен и объёмов для покупки и продажи.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4677,13 +5080,14 @@
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос trade/orderbook."
                 }
               }
             }
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4699,7 +5103,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4713,11 +5117,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Показывает текущие предложения о покупке и продаже голды на бирже Ириса."
       }
     },
-    "/trade/deals": {
+    "/{token}/trade/deals": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
+          "schema": {
+            "type": "string",
+            "example": "12345_abcdEFGH"
+          }
+        }
+      ],
       "get": {
         "tags": [
           "Trade"
@@ -4729,9 +5162,10 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "default": 0
             },
-            "description": "ID сделки, начиная с которой нужно вернуть данные (по умолчанию 0 — выдаст последние limit сделок)"
+            "description": "ID сделки, с которой начинается выборка. Значение 0 по умолчанию запрашивает последние сделки."
           },
           {
             "name": "limit",
@@ -4742,80 +5176,31 @@
               "maximum": 200,
               "default": 200
             },
-            "description": "Максимальное количество записей (по умолчанию 200)"
+            "description": "Максимальное число сделок, от 0 до 200. При 0 или без параметра возвращается до 200 сделок."
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список исполненных сделок с ценой, объёмом и временем исполнения.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "result": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "integer",
-                            "example": 661706,
-                            "description": "Уникальный идентификатор сделки"
-                          },
-                          "group_id": {
-                            "type": "integer",
-                            "example": 661702,
-                            "description": "Идентификатор группы сделок (0 — одиночная)"
-                          },
-                          "date": {
-                            "type": "integer",
-                            "format": "int64",
-                            "example": 1759654694,
-                            "description": "Время сделки в формате UNIX (секунды)"
-                          },
-                          "price": {
-                            "type": "number",
-                            "format": "float",
-                            "example": 1.75,
-                            "description": "Цена сделки"
-                          },
-                          "volume": {
-                            "type": "integer",
-                            "example": 30,
-                            "description": "Объём сделки"
-                          },
-                          "type": {
-                            "type": "string",
-                            "enum": [
-                              "buy",
-                              "sell"
-                            ],
-                            "example": "sell",
-                            "description": "Тип сделки"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "group_id",
-                          "date",
-                          "price",
-                          "volume",
-                          "type"
-                        ],
-                        "additionalProperties": false
-                      }
+                      "$ref": "#/components/schemas/TradeDealsResponse"
                     }
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос trade/deals."
                 }
               }
             }
           },
           "404": {
-            "description": "Handler Not Found",
+            "description": "Ирис не нашёл запрошенный метод.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4831,7 +5216,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4845,8 +5230,25 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Токен не подходит указанному боту.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 401,
+                    "description": "Invalid token"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Возвращает ленту совершённых сделок на бирже Ириса. Для открытых заявок используйте trade/orderbook."
       }
     },
     "/{token}/iris_agents": {
@@ -4855,7 +5257,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4869,7 +5271,7 @@
         "summary": "Список ID аккаунтов агентов Iris",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список числовых Telegram ID агентов Ириса.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4881,13 +5283,14 @@
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос iris_agents."
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4903,7 +5306,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4933,7 +5336,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4948,7 +5351,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Возвращает список Telegram-аккаунтов, которые Ирис указывает как своих агентов."
       }
     },
     "/{token}/last_version": {
@@ -4957,7 +5361,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -4971,26 +5375,17 @@
         "summary": "Получить текущую версию API Iris",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Номер версии API в виде строки, например \"0.5\". В пути запроса перед этим значением ставится v.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "type": "string",
-                      "example": "0.5"
-                    }
-                  },
-                  "required": [
-                    "result"
-                  ]
+                  "$ref": "#/components/schemas/LastVersionResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5006,7 +5401,7 @@
             }
           },
           "404": {
-            "description": "No such bot",
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5036,7 +5431,7 @@
             }
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5050,8 +5445,25 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "В пути указана неверная версия API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "description": "Version is wrong"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Сообщает актуальную версию Iris API для проверки совместимости клиента."
       }
     },
     "/{token}/nft/give": {
@@ -5060,7 +5472,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -5074,7 +5486,7 @@
         "summary": "Передать NFT пользователю",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Числовой результат передачи NFT. Связь с ID подарка или записи в истории не подтверждена.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5082,12 +5494,14 @@
                   "properties": {
                     "result": {
                       "type": "integer",
-                      "example": 1
+                      "example": 1,
+                      "description": "Числовой результат передачи NFT. Связь с ID подарка или записи в истории не подтверждена."
                     }
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос nft/give."
                 }
               }
             }
@@ -5156,10 +5570,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5211,10 +5625,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5235,7 +5649,7 @@
             "name": "id",
             "in": "query",
             "required": true,
-            "description": "ID нфт в системе Ириса",
+            "description": "Внутренний ID подарка в Ирисе. Возьмите его из поля id в nft/list.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5246,34 +5660,37 @@
             "name": "name",
             "in": "query",
             "required": true,
-            "description": "Название гифта из адреса t.me/nft/*. Например, PlusPepe-1",
+            "description": "Идентификатор из ссылки на подарок после t.me/nft/. Соедините url_name и number через дефис, например PlushPepe-1.",
             "schema": {
               "type": "string",
-              "example": "PlusPepe-1"
+              "example": "PlushPepe-1"
             }
           },
           {
             "name": "user_id",
             "in": "query",
             "required": true,
-            "description": "Ид юзера, которому передаётся NFT",
+            "description": "Telegram ID получателя подарка.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "example": 123456789
+              "example": 123456789,
+              "format": "int64"
             }
           },
           {
             "name": "comment",
             "in": "query",
             "required": false,
-            "description": "Необязательный комментарий",
+            "description": "Комментарий к передаче NFT, не более 128 символов.",
             "schema": {
               "type": "string",
-              "example": "спасибо"
+              "example": "спасибо",
+              "maxLength": 128
             }
           }
-        ]
+        ],
+        "description": "Передаёт NFT из коллекции бота указанному пользователю. Сведения о подарке можно получить через nft/list."
       }
     },
     "/{token}/nft/info": {
@@ -5282,7 +5699,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -5296,7 +5713,7 @@
         "summary": "Получить информацию о NFT",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Карточка подарка с данными о владельце, модели, фоне и символе.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5307,30 +5724,36 @@
                       "properties": {
                         "number": {
                           "type": "integer",
-                          "example": 1
+                          "example": 1,
+                          "description": "Порядковый номер экземпляра в коллекции. В ссылке на подарок он стоит после дефиса."
                         },
                         "symbol": {
                           "type": "object",
                           "properties": {
                             "emoji": {
                               "type": "string",
-                              "example": "🎨"
+                              "example": "🎨",
+                              "description": "Обычный эмодзи для отображения символа."
                             },
                             "custom_emoji_id": {
                               "type": "string",
-                              "example": "1234567890"
+                              "example": "1234567890",
+                              "description": "Строковый ID пользовательского эмодзи Telegram для символа. Сохраняйте его как строку."
                             },
                             "name": {
                               "type": "string",
-                              "example": "Symbol Name"
+                              "example": "Symbol Name",
+                              "description": "Отображаемое название символа."
                             },
                             "id": {
                               "type": "integer",
-                              "example": 1
+                              "example": 1,
+                              "description": "Идентификатор варианта символа."
                             },
                             "rarity_per_mile": {
                               "type": "integer",
-                              "example": 100
+                              "example": 100,
+                              "description": "Доля подарков с этим символом в промилле. Например, 50 означает 5 %."
                             }
                           },
                           "required": [
@@ -5339,64 +5762,78 @@
                             "name",
                             "id",
                             "rarity_per_mile"
-                          ]
+                          ],
+                          "description": "Символ, который образует узор на фоне подарка."
                         },
                         "url_name": {
                           "type": "string",
-                          "example": "PlusPepe-1"
+                          "example": "PlushPepe",
+                          "description": "Часть адреса подарка перед дефисом и номером, например PlushPepe."
                         },
                         "background": {
                           "type": "object",
                           "properties": {
                             "name": {
                               "type": "string",
-                              "example": "Background Name"
+                              "example": "Background Name",
+                              "description": "Отображаемое название фона."
                             },
                             "id": {
                               "type": "integer",
-                              "example": 1
+                              "example": 1,
+                              "description": "Идентификатор варианта фона."
                             },
                             "rarity_per_mile": {
                               "type": "integer",
-                              "example": 50
+                              "example": 50,
+                              "description": "Доля подарков с этим фоном в промилле. Например, 50 означает 5 %."
                             }
                           },
                           "required": [
                             "name",
                             "id",
                             "rarity_per_mile"
-                          ]
+                          ],
+                          "description": "Вариант фона, на котором изображён подарок."
                         },
                         "owner_id": {
                           "type": "integer",
-                          "example": 123456789
+                          "example": 123456789,
+                          "format": "int64",
+                          "description": "Telegram ID текущего владельца подарка."
                         },
                         "name": {
                           "type": "string",
-                          "example": "PlusPepe-1"
+                          "example": "Plush Pepe",
+                          "description": "Отображаемое название подарка, например Plush Pepe."
                         },
                         "model": {
                           "type": "object",
                           "properties": {
                             "emoji": {
                               "type": "string",
-                              "example": "🤖"
+                              "example": "🤖",
+                              "description": "Обычный эмодзи для отображения модели."
                             },
                             "custom_emoji_id": {
-                              "type": "integer",
-                              "example": 1234567890
+                              "type": "string",
+                              "example": "1234567890",
+                              "description": "Строковый ID пользовательского эмодзи Telegram для модели. Сохраняйте его как строку."
                             },
                             "name": {
                               "type": "string",
-                              "example": "Model Name"
+                              "example": "Model Name",
+                              "description": "Отображаемое название модели."
                             },
                             "id": {
                               "type": "integer",
-                              "example": 1
+                              "example": 1,
+                              "description": "Идентификатор варианта модели."
                             },
                             "rarity_per_mile": {
                               "type": "integer",
-                              "example": 200
+                              "example": 200,
+                              "description": "Доля подарков с этим вариантом модели в промилле. Например, 50 означает 5 %."
                             }
                           },
                           "required": [
@@ -5405,11 +5842,13 @@
                             "name",
                             "id",
                             "rarity_per_mile"
-                          ]
+                          ],
+                          "description": "Модель, которая определяет внешний вид самого подарка."
                         },
                         "id": {
                           "type": "integer",
-                          "example": 123
+                          "example": 123,
+                          "description": "Внутренний ID подарка в Ирисе. Используйте его в параметре id методов nft/info и nft/give."
                         }
                       },
                       "required": [
@@ -5421,12 +5860,14 @@
                         "name",
                         "model",
                         "id"
-                      ]
+                      ],
+                      "description": "Карточка подарка с данными о владельце, модели, фоне и символе."
                     }
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос nft/info."
                 }
               }
             }
@@ -5438,22 +5879,31 @@
                   "$ref": "#/components/schemas/ApiError"
                 },
                 "examples": {
-                  "requiredParameterAbsent": {
-                    "summary": "Не указан обязательный параметр",
+                  "missingIdentifier": {
+                    "summary": "Не указан ни id, ни name",
                     "value": {
                       "error": {
                         "code": 400,
-                        "description": "Required parameter \"{parameter}\" is absent"
+                        "description": "\"id\" or \"name\" field is required"
+                      }
+                    }
+                  },
+                  "invalidName": {
+                    "summary": "Неверный формат имени NFT",
+                    "value": {
+                      "error": {
+                        "code": 400,
+                        "description": "NFT name is wrong. Use format \"PlushPepe-100500\""
                       }
                     }
                   }
                 }
               }
             },
-            "description": ""
+            "description": "Сервер отклонил параметры запроса. Причину указывает error.description."
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5505,10 +5955,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5528,8 +5978,8 @@
           {
             "name": "id",
             "in": "query",
-            "required": true,
-            "description": "ID нфт в системе Ириса",
+            "required": false,
+            "description": "Внутренний ID подарка в Ирисе. Возьмите его из поля id в nft/list.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5539,14 +5989,15 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
-            "description": "Название гифта из адреса t.me/nft/*. Например, PlusPepe-1",
+            "required": false,
+            "description": "Идентификатор из ссылки на подарок после t.me/nft/. Соедините url_name и number через дефис, например PlushPepe-1.",
             "schema": {
               "type": "string",
-              "example": "PlusPepe-1"
+              "example": "PlushPepe-1"
             }
           }
-        ]
+        ],
+        "description": "Находит один NFT и показывает его владельца и оформление. Укажите id, name или оба параметра."
       }
     },
     "/{token}/nft/list": {
@@ -5555,7 +6006,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -5569,7 +6020,7 @@
         "summary": "Получить список NFT",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список подарков в коллекции бота.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5582,34 +6033,42 @@
                         "properties": {
                           "date_add": {
                             "type": "integer",
-                            "example": 1759543048000
+                            "format": "int64",
+                            "description": "Когда подарок появился в коллекции бота. Время указано в секундах с начала эпохи Unix.",
+                            "example": 1759543048
                           },
                           "number": {
                             "type": "integer",
-                            "example": 1
+                            "example": 1,
+                            "description": "Порядковый номер экземпляра в коллекции. В ссылке на подарок он стоит после дефиса."
                           },
                           "symbol": {
                             "type": "object",
                             "properties": {
                               "emoji": {
                                 "type": "string",
-                                "example": "🦛"
+                                "example": "🦛",
+                                "description": "Обычный эмодзи для отображения символа."
                               },
                               "custom_emoji_id": {
                                 "type": "string",
-                                "example": "1234567890"
+                                "example": "1234567890",
+                                "description": "Строковый ID пользовательского эмодзи Telegram для символа. Сохраняйте его как строку."
                               },
                               "name": {
                                 "type": "string",
-                                "example": "Symbol Name"
+                                "example": "Symbol Name",
+                                "description": "Отображаемое название символа."
                               },
                               "id": {
                                 "type": "integer",
-                                "example": 1
+                                "example": 1,
+                                "description": "Идентификатор варианта символа."
                               },
                               "rarity_per_mile": {
                                 "type": "integer",
-                                "example": 100
+                                "example": 100,
+                                "description": "Доля подарков с этим символом в промилле. Например, 50 означает 5 %."
                               }
                             },
                             "required": [
@@ -5618,60 +6077,72 @@
                               "name",
                               "id",
                               "rarity_per_mile"
-                            ]
+                            ],
+                            "description": "Символ, который образует узор на фоне подарка."
                           },
                           "url_name": {
                             "type": "string",
-                            "example": "PlusPepe-1"
+                            "example": "PlushPepe",
+                            "description": "Часть адреса подарка перед дефисом и номером, например PlushPepe."
                           },
                           "background": {
                             "type": "object",
                             "properties": {
                               "name": {
                                 "type": "string",
-                                "example": "Background Name"
+                                "example": "Background Name",
+                                "description": "Отображаемое название фона."
                               },
                               "id": {
                                 "type": "integer",
-                                "example": 1
+                                "example": 1,
+                                "description": "Идентификатор варианта фона."
                               },
                               "rarity_per_mile": {
                                 "type": "integer",
-                                "example": 50
+                                "example": 50,
+                                "description": "Доля подарков с этим фоном в промилле. Например, 50 означает 5 %."
                               }
                             },
                             "required": [
                               "name",
                               "id",
                               "rarity_per_mile"
-                            ]
+                            ],
+                            "description": "Вариант фона, на котором изображён подарок."
                           },
                           "name": {
                             "type": "string",
-                            "example": "PlusPepe-1"
+                            "example": "Plush Pepe",
+                            "description": "Отображаемое название подарка, например Plush Pepe."
                           },
                           "model": {
                             "type": "object",
                             "properties": {
                               "emoji": {
                                 "type": "string",
-                                "example": "🤖"
+                                "example": "🤖",
+                                "description": "Обычный эмодзи для отображения модели."
                               },
                               "custom_emoji_id": {
                                 "type": "string",
-                                "example": "1234567890"
+                                "example": "1234567890",
+                                "description": "Строковый ID пользовательского эмодзи Telegram для модели. Сохраняйте его как строку."
                               },
                               "name": {
                                 "type": "string",
-                                "example": "Model Name"
+                                "example": "Model Name",
+                                "description": "Отображаемое название модели."
                               },
                               "id": {
                                 "type": "integer",
-                                "example": 1
+                                "example": 1,
+                                "description": "Идентификатор варианта модели."
                               },
                               "rarity_per_mile": {
                                 "type": "integer",
-                                "example": 200
+                                "example": 200,
+                                "description": "Доля подарков с этим вариантом модели в промилле. Например, 50 означает 5 %."
                               }
                             },
                             "required": [
@@ -5680,11 +6151,13 @@
                               "name",
                               "id",
                               "rarity_per_mile"
-                            ]
+                            ],
+                            "description": "Модель, которая определяет внешний вид самого подарка."
                           },
                           "id": {
                             "type": "integer",
-                            "example": 123
+                            "example": 123,
+                            "description": "Внутренний ID подарка в Ирисе. Используйте его в параметре id методов nft/info и nft/give."
                           }
                         },
                         "required": [
@@ -5696,40 +6169,38 @@
                           "name",
                           "model",
                           "id"
-                        ]
-                      }
+                        ],
+                        "description": "Один подарок из коллекции бота."
+                      },
+                      "description": "Список подарков в коллекции бота."
                     }
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос nft/list."
                 }
               }
             }
           },
           "400": {
+            "description": "В пути указана неверная версия API.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 },
-                "examples": {
-                  "requiredParameterAbsent": {
-                    "summary": "Не указан обязательный параметр",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Required parameter \"{parameter}\" is absent"
-                      }
-                    }
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "description": "Version is wrong"
                   }
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5781,10 +6252,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5805,7 +6276,7 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Количество записей в ответе",
+            "description": "Максимальное число подарков в ответе. Минимум 1.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5816,14 +6287,15 @@
             "name": "offset",
             "in": "query",
             "required": false,
-            "description": "Вернуть записи, где id ≥ offset",
+            "description": "Минимальный ID подарка, от 0. В выборку входят подарки с id ≥ offset.",
             "schema": {
               "type": "integer",
               "minimum": 0,
               "example": 0
             }
           }
-        ]
+        ],
+        "description": "Перечисляет NFT в коллекции бота. Для просмотра владельца передайте id подарка в nft/info."
       }
     },
     "/{token}/nft/history": {
@@ -5832,7 +6304,7 @@
           "name": "token",
           "in": "path",
           "required": true,
-          "description": "Конкатенация: {bot_id}_{iris_token}",
+          "description": "Токен бота в пути запроса. Соедините Telegram ID бота и токен Ириса через подчёркивание в формате {bot_id}_{iris_token}.",
           "schema": {
             "type": "string",
             "example": "12345_abcdEFGH"
@@ -5846,7 +6318,7 @@
         "summary": "Получить историю NFT",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Список операций с NFT бота.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5855,69 +6327,37 @@
                     "result": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "date": {
-                            "type": "integer",
-                            "example": 1759543048000
-                          },
-                          "nft_id": {
-                            "type": "integer",
-                            "example": 123
-                          },
-                          "id": {
-                            "type": "integer",
-                            "example": 1
-                          },
-                          "type": {
-                            "type": "string",
-                            "example": "transfer"
-                          },
-                          "peer_id": {
-                            "type": "integer",
-                            "example": 123456789
-                          }
-                        },
-                        "required": [
-                          "date",
-                          "nft_id",
-                          "id",
-                          "type",
-                          "peer_id"
-                        ]
-                      }
+                        "$ref": "#/components/schemas/NftHistoryItem"
+                      },
+                      "description": "Список операций с NFT бота."
                     }
                   },
                   "required": [
                     "result"
-                  ]
+                  ],
+                  "description": "Ответ на запрос nft/history."
                 }
               }
             }
           },
           "400": {
+            "description": "В пути указана неверная версия API.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 },
-                "examples": {
-                  "requiredParameterAbsent": {
-                    "summary": "Не указан обязательный параметр",
-                    "value": {
-                      "error": {
-                        "code": 400,
-                        "description": "Required parameter \"{parameter}\" is absent"
-                      }
-                    }
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "description": "Version is wrong"
                   }
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
-            "description": "Invalid token",
+            "description": "Токен не подходит указанному боту.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5969,10 +6409,10 @@
                 }
               }
             },
-            "description": ""
+            "description": "Запрошенный объект или метод не найден. Причину указывает error.description."
           },
           "429": {
-            "description": "Flood control",
+            "description": "Превышено ограничение в три запроса за секунду.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5993,7 +6433,7 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Количество записей в ответе",
+            "description": "Максимальное число операций в ответе. Минимум 1.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -6004,14 +6444,15 @@
             "name": "offset",
             "in": "query",
             "required": false,
-            "description": "Вернуть записи, где id ≥ offset",
+            "description": "Минимальный ID записи истории, от 0. В выборку входят операции с id ≥ offset.",
             "schema": {
               "type": "integer",
               "minimum": 0,
               "example": 0
             }
           }
-        ]
+        ],
+        "description": "Возвращает историю операций бота с NFT. У каждой записи есть собственный id и идентификатор подарка nft_id."
       }
     }
   }

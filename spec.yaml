@@ -386,7 +386,7 @@ components:
         nft_id:
           type: integer
           example: 123
-          description: ID подарка в системе Ириса. Чтобы получить карточку подарка, передайте этот ID в nft/info.
+          description: Внутренний ID подарка в Ирисе. Используйте его как `id` в `nft/info` или `nft/give`.
         id:
           type: integer
           example: 1
@@ -3759,16 +3759,16 @@ paths:
       parameters:
         - name: id
           in: query
-          required: true
-          description: Внутренний ID подарка в Ирисе. Возьмите его из поля id в nft/list.
+          required: false
+          description: Внутренний ID подарка в Ирисе. Возьмите `id` из `nft/list` или `nft_id` из `nft/history`. Обязателен, если не указан `name`.
           schema:
             type: integer
             minimum: 1
             example: 123
         - name: name
           in: query
-          required: true
-          description: Идентификатор из ссылки на подарок после t.me/nft/. Соедините url_name и number через дефис, например PlushPepe-1.
+          required: false
+          description: Часть ссылки после `t.me/nft/`, например `PlushPepe-1`. Её можно составить из `url_name` и `number` через дефис. Обязательна, если не указан `id`.
           schema:
             type: string
             example: PlushPepe-1
@@ -3789,7 +3789,7 @@ paths:
             type: string
             example: спасибо
             maxLength: 128
-      description: Передаёт NFT из коллекции бота указанному пользователю. Сведения о подарке можно получить через nft/list.
+      description: Передаёт NFT из коллекции бота пользователю. Укажите `user_id` получателя и хотя бы один идентификатор подарка — `id` в Ирисе или `name` из ссылки Telegram.
   /{token}/nft/info:
     parameters:
       - name: token
@@ -3996,7 +3996,7 @@ paths:
         - name: id
           in: query
           required: false
-          description: Внутренний ID подарка в Ирисе. Возьмите его из поля id в nft/list.
+          description: Внутренний ID подарка в Ирисе. Возьмите `id` из `nft/list` или `nft_id` из `nft/history`. Обязателен, если не указан `name`.
           schema:
             type: integer
             minimum: 1
@@ -4004,11 +4004,11 @@ paths:
         - name: name
           in: query
           required: false
-          description: Идентификатор из ссылки на подарок после t.me/nft/. Соедините url_name и number через дефис, например PlushPepe-1.
+          description: Часть ссылки после `t.me/nft/`, например `PlushPepe-1`. Её можно составить из `url_name` и `number` через дефис. Обязательна, если не указан `id`.
           schema:
             type: string
             example: PlushPepe-1
-      description: Находит один NFT и показывает его владельца и оформление. Укажите id, name или оба параметра.
+      description: Показывает владельца и оформление NFT. Укажите хотя бы один идентификатор подарка — `id` в Ирисе или `name` из ссылки Telegram.
   /{token}/nft/list:
     parameters:
       - name: token
